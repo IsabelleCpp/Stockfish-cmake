@@ -47,12 +47,37 @@
 INCBIN(EmbeddedNNUEBig, EvalFileDefaultNameBig);
 INCBIN(EmbeddedNNUESmall, EvalFileDefaultNameSmall);
 #else
+    // On MSVC we obtain the data from resources at runtime via GetResourceData.
+    // Forward-declare GetResourceData if not already visible here.
+    #ifdef _WIN32
+        #include <windows.h>
+    #endif
+
+    #include "resource.h"
+
+// Provide small placeholders so code that expects these symbols to exist still compiles.
+// They won't be used when get_embedded() is called on MSVC.
 const unsigned char        gEmbeddedNNUEBigData[1]   = {0x0};
 const unsigned char* const gEmbeddedNNUEBigEnd       = &gEmbeddedNNUEBigData[1];
 const unsigned int         gEmbeddedNNUEBigSize      = 1;
 const unsigned char        gEmbeddedNNUESmallData[1] = {0x0};
 const unsigned char* const gEmbeddedNNUESmallEnd     = &gEmbeddedNNUESmallData[1];
 const unsigned int         gEmbeddedNNUESmallSize    = 1;
+
+const unsigned char* GetResourceData(int resourceId, unsigned int& outSize) {
+    HMODULE hModule = GetModuleHandle(NULL);
+    HRSRC   hRes    = FindResource(hModule, MAKEINTRESOURCE(resourceId), RT_RCDATA);
+    if (!hRes)
+        return nullptr;
+    HGLOBAL hData = LoadResource(hModule, hRes);
+    if (!hData)
+        return nullptr;
+    const unsigned char* p    = static_cast<const unsigned char*>(LockResource(hData));
+    DWORD                size = SizeofResource(hModule, hRes);
+    outSize                   = static_cast<unsigned int>(size);
+    return p;
+}
+
 #endif
 
 namespace {
@@ -72,13 +97,31 @@ struct EmbeddedNNUE {
 using namespace Stockfish::Eval::NNUE;
 
 EmbeddedNNUE get_embedded(EmbeddedNNUEType type) {
+#if !defined(_MSC_VER) && !defined(NNUE_EMBEDDING_OFF)
     if (type == EmbeddedNNUEType::BIG)
         return EmbeddedNNUE(gEmbeddedNNUEBigData, gEmbeddedNNUEBigEnd, gEmbeddedNNUEBigSize);
     else
         return EmbeddedNNUE(gEmbeddedNNUESmallData, gEmbeddedNNUESmallEnd, gEmbeddedNNUESmallSize);
+#else
+    // On MSVC: load from resources at runtime
+    unsigned int         size = 0;
+    const unsigned char* data = nullptr;
+    if (type == EmbeddedNNUEType::BIG)
+    {
+        data = GetResourceData(IDR_NNUE_BIG, size);
+    }
+    else
+    {
+        data = GetResourceData(IDR_NNUE_SMALL, size);
+    }
+    const unsigned char* end = data ? (data + size) : nullptr;
+    const unsigned int   sz  = data ? size : 0u;
+    return EmbeddedNNUE(data ? data : gEmbeddedNNUEBigData, end ? end : gEmbeddedNNUEBigEnd,
+                        sz ? sz : 1u);
+#endif
 }
 
-}
+}  // namespace
 
 
 namespace Stockfish::Eval::NNUE {
