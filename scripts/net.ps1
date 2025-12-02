@@ -60,19 +60,19 @@ function Fetch-Network {
 
     if (Test-Path -Path $scriptLocal) {
         if (Validate-Network -filePath $scriptLocal) {
-            Write-Output "Existing $scriptLocal validated, skipping download"
+            Write-Host "Existing $scriptLocal validated, skipping download"
             return (Resolve-Path $scriptLocal).Path
         } else {
-            Write-Output "Removing invalid NNUE file: $scriptLocal"
+            Write-Host "Removing invalid NNUE file: $scriptLocal"
         }
     }
 
     if (Test-Path -Path $cwdLocal) {
         if (Validate-Network -filePath $cwdLocal) {
-            Write-Output "Existing $cwdLocal validated, skipping download"
+            Write-Host "Existing $cwdLocal validated, skipping download"
             return (Resolve-Path $cwdLocal).Path
         } else {
-            Write-Output "Removing invalid NNUE file: $cwdLocal"
+            Write-Host "Removing invalid NNUE file: $cwdLocal"
         }
     }
 
@@ -82,20 +82,20 @@ function Fetch-Network {
     )
 
     foreach ($url in $urls) {
-        Write-Output "Downloading from $url ..."
+        Write-Host "Downloading from $url ..."
         try {
             Invoke-WebRequest -Uri $url -OutFile $filename -UseBasicParsing -ErrorAction Stop
         } catch {
-            Write-Output "Failed to download from $url"
+            Write-Host "Failed to download from $url"
             continue
         }
 
         if (Test-Path -Path $filename) {
             if (Validate-Network -filePath $filename) {
-                Write-Output "Successfully validated $filename"
+                Write-Host "Successfully validated $filename"
                 return (Resolve-Path $filename).Path
             } else {
-                Write-Output "Downloaded $filename is invalid"
+                Write-Host "Downloaded $filename is invalid"
                 continue
             }
         }
@@ -113,6 +113,10 @@ if (-not ($bigPath -and $smallPath)) {
     Write-Error "One or both NNUE files failed to fetch/validate."
     exit 1
 }
+
+# If any function accidentally returned multiple pipeline objects, ensure we only keep the last (the path)
+if ($bigPath -is [System.Array]) { $bigPath = $bigPath[-1] }
+if ($smallPath -is [System.Array]) { $smallPath = $smallPath[-1] }
 
 # Normalize paths to forward slashes for resource compiler compatibility
 function To-ForwardSlash {
@@ -137,11 +141,13 @@ $headerContent = @"
 #define EvalFileDefaultNameSmall "$smallPathFs"
 "@
 
-# Use UTF8 without BOM
-[System.IO.File]::WriteAllText($OutputHeader, $headerContent, [System.Text.Encoding]::UTF8)
+# Write without BOM and ensure trailing newline
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+if (-not $headerContent.EndsWith("`n")) { $headerContent += "`n" }
+[System.IO.File]::WriteAllText($OutputHeader, $headerContent, $utf8NoBom)
 
-Write-Output "Generated header: $OutputHeader"
-Write-Output "EvalFileDefaultNameBig  -> $bigPathFs"
-Write-Output "EvalFileDefaultNameSmall -> $smallPathFs"
+Write-Host "Generated header: $OutputHeader"
+Write-Host "EvalFileDefaultNameBig  -> $bigPathFs"
+Write-Host "EvalFileDefaultNameSmall -> $smallPathFs"
 
 exit 0
