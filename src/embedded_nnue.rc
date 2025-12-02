@@ -1,6 +1,6 @@
 // embedded_nnue.rc
 #include "resource.h"
-#include "evaluate.h"
+#include "evalfile_names.h"
 
 IDR_NNUE_BIG   RCDATA  EvalFileDefaultNameBig
 IDR_NNUE_SMALL RCDATA  EvalFileDefaultNameSmall
