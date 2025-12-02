@@ -10,6 +10,15 @@ file(GLOB_RECURSE STOCKFISH_SOURCES
 file(GLOB_RECURSE STOCKFISH_HEADERS
   "${SRC_DIR}/*.h" "${SRC_DIR}/*.hpp"
 )
+if(WIN32)
+  set(EMBED_RC "${SRC_DIR}/embedded_nnue.rc")
+
+  list(APPEND STOCKFISH_SOURCES "${EMBED_RC}")
+
+  set_source_files_properties("${EMBED_RC}" PROPERTIES
+    COMPILE_FLAGS "/I\"${SRC_DIR}\""
+  )
+endif()
 
 option(ENABLE_AVX2 "Enable AVX2" OFF)
 option(ENABLE_AVX512 "Enable AVX512" OFF)
