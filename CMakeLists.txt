@@ -134,7 +134,7 @@ if(WIN32)
   set(NET_SCRIPT "${SCRIPTS_DIR}\\net.ps1")
   add_custom_target(net
     COMMAND powershell -NoProfile -ExecutionPolicy Bypass -File "${NET_SCRIPT}"
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    WORKING_DIRECTORY ${SRC_DIR}
   )
 else()
   set(NET_SCRIPT "${SCRIPTS_DIR}/net.sh")
@@ -142,12 +142,12 @@ else()
   if(BASH_EXECUTABLE)
     add_custom_target(net
       COMMAND ${BASH_EXECUTABLE} "${NET_SCRIPT}"
-      WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+      WORKING_DIRECTORY ${SRC_DIR}
     )
   else()
     add_custom_target(net
       COMMAND ${CMAKE_COMMAND} -E echo "net.sh requires bash; run ${NET_SCRIPT} manually"
-      WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+      WORKING_DIRECTORY ${SRC_DIR}
     )
   endif()
 endif()
