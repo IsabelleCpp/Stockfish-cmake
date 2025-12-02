@@ -98,7 +98,9 @@ descriptions. An example suitable for most Intel and AMD chips:
 ```
 cd src
 make -j profile-build
+
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+cmake --build build --config Release
 ```
 
 Detailed compilation instructions for all platforms can be found in our
