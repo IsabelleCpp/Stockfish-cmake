@@ -43,10 +43,16 @@ install_manifest.txt
 src/-lstdc++.res
 *.res
 
-# NNUE / nets
+# NNUE / nets (keep networks out of source control)
 **/*.nnue
 /nets/
 /nnue/*.bin
+
+# Generated headers and resource artifacts
+/evalfile_names.h
+/generated/
+/build/generated/
+/src/generated/
 
 # Files from build
 src/.depend
