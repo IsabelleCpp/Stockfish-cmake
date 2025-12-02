@@ -49,6 +49,7 @@ src/-lstdc++.res
 /nnue/*.bin
 
 # Generated headers and resource artifacts
+src/embedded_nnue.aps
 /src/evalfile_names.h
 /generated/
 /build/generated/
